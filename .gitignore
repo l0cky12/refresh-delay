@@ -1,0 +1,9 @@
+.claude/
+.audit/
+.agents/
+node_modules/
+*.pem
+*.crx
+*.zip
+.env*
+test-e2e.js

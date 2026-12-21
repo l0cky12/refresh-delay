@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Refresh Delay rules</title>
+    <style>
+      :root {
+        --bg: #f5f4f0;
+        --surface: #ffffff;
+        --surface-2: #faf9f6;
+        --border: #e5e2da;
+        --control: #959084;
+        --text: #1b1c20;
+        --muted: #63676f;
+        --accent: #e8930c;
+        --accent-hover: #d4830a;
+        --accent-ink: #2a1a00;
+        --accent-text: #9a5b00;
+        --accent-soft: #fdf0d9;
+        --danger: #c2362b;
+        --danger-soft: #fdecea;
+        --ring: rgba(232, 147, 12, 0.3);
+        --shadow: 0 1px 2px rgba(24, 22, 16, 0.05), 0 8px 24px -12px rgba(24, 22, 16, 0.12);
+        --toast-bg: #1b1c20;
+        --toast-border: transparent;
+        --mono-bg: 94%;
+        --mono-fg: 45%;
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #111216;
+          --surface: #181a1f;
+          --surface-2: #1d2026;
+          --border: #272a31;
+          --control: #717783;
+          --text: #ecedf0;
+          --muted: #9a9ea8;
+          --accent: #f5a524;
+          --accent-hover: #ffb43d;
+          --accent-ink: #1e1300;
+          --accent-text: #f7b955;
+          --accent-soft: rgba(245, 165, 36, 0.13);
+          --danger: #ff7a6e;
+          --danger-soft: rgba(255, 122, 110, 0.12);
+          --ring: rgba(245, 165, 36, 0.35);
+          --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px -16px rgba(0, 0, 0, 0.6);
+          --toast-bg: #2a2d35;
+          --toast-border: rgba(255, 255, 255, 0.08);
+          --mono-bg: 32%;
+          --mono-fg: 85%;
+        }
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--text);
+        font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      main { max-width: 760px; margin: 0 auto; padding: 48px 20px 120px; }
+      svg { display: block; flex: none; }
+      button { font: inherit; color: inherit; cursor: pointer; }
+      :focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+
+      /* Header */
+      header { display: flex; align-items: center; gap: 16px; margin-bottom: 32px; }
+      .logo {
+        flex: none;
+        display: grid; place-items: center;
+        width: 48px; height: 48px; border-radius: 14px;
+        background: var(--accent); color: var(--accent-ink);
+        box-shadow: 0 6px 18px -6px var(--ring);
+      }
+      h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -0.02em; }
+      .tagline { margin: 2px 0 0; color: var(--muted); }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+      .card-head {
+        display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+        padding: 18px 24px;
+        border-bottom: 1px solid var(--border);
+      }
+      h2 { margin: 0; min-width: 0; overflow-wrap: anywhere; font-size: 16px; letter-spacing: -0.01em; }
+
+      /* Rule form */
+      #form { margin-bottom: 28px; scroll-margin: 16px; transition: border-color 0.2s, box-shadow 0.2s; }
+      #form.editing { border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring), var(--shadow); }
+      #form.editing .card-head { background: var(--accent-soft); }
+      .form-body { padding: 22px 24px 0; }
+      .fields { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px 16px; }
+      .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+      .field.wide { grid-column: 1 / -1; }
+      .label { font-size: 13px; font-weight: 600; }
+      .label .opt { font-weight: 400; color: var(--muted); }
+      input {
+        width: 100%;
+        height: 42px;
+        padding: 0 12px;
+        border: 1px solid var(--control);
+        border-radius: 10px;
+        background: var(--surface-2);
+        color: var(--text);
+        font: inherit;
+        transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+      }
+      input::placeholder { color: var(--muted); opacity: 1; }
+      input:hover { border-color: var(--text); }
+      input:focus { outline: none; border-color: var(--accent-text); background: var(--surface); box-shadow: 0 0 0 3px var(--ring); }
+      input[aria-invalid='true'] { border-color: var(--danger); box-shadow: 0 0 0 3px var(--danger-soft); }
+      input[aria-invalid='true']:focus-visible { outline: 2px solid var(--danger); outline-offset: 2px; }
+      input::selection { background: var(--ring); color: var(--text); }
+      .error { margin: 0; color: var(--danger); font-size: 13px; }
+      .help { margin: 0; color: var(--muted); font-size: 13px; }
+      .error:empty { display: none; }
+
+      .delay-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+      .delay-row input { width: 110px; flex: none; font-variant-numeric: tabular-nums; }
+      .presets { display: flex; gap: 6px; flex-wrap: wrap; }
+      .chip {
+        height: 34px;
+        padding: 0 13px;
+        border: 1px solid var(--control);
+        border-radius: 999px;
+        background: transparent;
+        font-size: 13.5px;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        transition: background 0.15s, border-color 0.15s, color 0.15s;
+      }
+      .chip:hover { border-color: var(--accent-text); color: var(--accent-text); }
+      .chip[aria-pressed='true'] { background: var(--accent-soft); border-color: var(--accent-text); color: var(--accent-text); font-weight: 600; }
+
+      .form-foot {
+        display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px;
+        margin: 22px -24px 0; padding: 16px 24px;
+        border-top: 1px solid var(--border);
+        background: var(--surface-2);
+      }
+      #preview { margin: 0; color: var(--muted); font-size: 14px; min-width: 0; overflow-wrap: anywhere; }
+      #preview strong { color: var(--text); font-weight: 600; }
+      #form:has([data-gate]:not([hidden]) .error:not(:empty)) #preview { visibility: hidden; }
+      .field[hidden] { display: none; }
+      .number { width: 110px; font-variant-numeric: tabular-nums; }
+
+      .segmented {
+        display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+        width: max-content; max-width: 100%;
+        padding: 3px; gap: 3px;
+        border: 1px solid var(--control); border-radius: 12px;
+        background: var(--surface-2);
+      }
+      .segmented label { position: relative; }
+      .segmented input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+      .segmented span {
+        display: flex; align-items: center; justify-content: center; gap: 7px;
+        height: 34px; padding: 0 14px;
+        border-radius: 9px;
+        font-size: 14px; font-weight: 500; white-space: nowrap;
+        transition: background 0.15s, color 0.15s;
+      }
+      .segmented input:hover + span { color: var(--accent-text); }
+      .segmented input:checked + span { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; box-shadow: inset 0 0 0 1px var(--accent-text); }
+      .segmented input:focus-visible + span { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+      .actions { display: flex; gap: 8px; }
+      .btn {
+        display: inline-flex; align-items: center; gap: 8px;
+        height: 40px; padding: 0 18px;
+        border: 1px solid transparent; border-radius: 10px;
+        font-weight: 600;
+        transition: background 0.15s, border-color 0.15s, transform 0.05s;
+      }
+      .btn[hidden] { display: none; }
+      .btn:active { transform: translateY(1px); }
+      .btn.primary { background: var(--accent); color: var(--accent-ink); }
+      .btn.primary:hover { background: var(--accent-hover); }
+      .btn.ghost { background: var(--surface); border-color: var(--control); }
+      .btn.ghost:hover { border-color: var(--text); }
+
+      /* Rule list */
+      #count { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+      #rules { list-style: none; margin: 0; padding: 0; }
+      #rules:empty { display: none; }
+      .rule {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto auto;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 16px 14px 24px;
+        border-top: 1px solid var(--border);
+        transition: background 0.15s;
+      }
+      .rule:first-child { border-top: none; }
+      .rule:hover { background: var(--surface-2); }
+      .rule.editing { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+      .rule.editing .delay { background: var(--surface); }
+      .mono {
+        display: grid; place-items: center;
+        width: 38px; height: 38px; border-radius: 10px;
+        background: oklch(var(--mono-bg) 0.05 var(--hue));
+        color: oklch(var(--mono-fg) 0.12 var(--hue));
+        font-weight: 700; font-size: 16px; text-transform: uppercase;
+      }
+      .site { min-width: 0; }
+      .domain { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .scope { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .scope code { font: 12.5px ui-monospace, 'SF Mono', Menlo, Consolas, monospace; color: var(--text); }
+      .pause { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 8px; }
+      .pause-choices, .pause-status { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+      .pause-status[hidden] { display: none; }
+      .pause-label { margin-right: 2px; color: var(--muted); font-size: 13px; }
+      .pause-left { color: var(--accent-text); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+      .mini {
+        height: 26px; padding: 0 10px;
+        border: 1px solid var(--control); border-radius: 999px; background: transparent;
+        font-size: 12.5px; font-weight: 500; font-variant-numeric: tabular-nums;
+        transition: background 0.15s, border-color 0.15s, color 0.15s;
+      }
+      .mini:hover { border-color: var(--accent-text); color: var(--accent-text); }
+      .delay {
+        display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+        min-width: 88px; height: 30px; padding: 0 12px;
+        border-radius: 999px;
+        background: var(--accent-soft); color: var(--accent-text);
+        font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap;
+      }
+      .meta { display: contents; }
+      .row-actions { display: flex; gap: 2px; }
+      .icon-btn {
+        display: grid; place-items: center;
+        width: 36px; height: 36px;
+        border: none; border-radius: 9px; background: transparent; color: var(--muted);
+        transition: background 0.15s, color 0.15s;
+      }
+      .icon-btn:hover { background: var(--border); color: var(--text); }
+      .icon-btn.danger:hover { background: var(--danger-soft); color: var(--danger); }
+
+      #empty { padding: 44px 24px; text-align: center; }
+      #empty .logo { margin: 0 auto 14px; background: var(--accent-soft); color: var(--accent-text); box-shadow: none; }
+      #empty h3 { margin: 0 0 4px; font-size: 16px; }
+      #empty h3:focus { outline: none; }
+      #empty p { margin: 0; color: var(--muted); }
+
+      /* Toast */
+      #toast {
+        position: fixed; left: 50%; bottom: 24px;
+        display: flex; align-items: center; gap: 14px;
+        width: max-content;
+        max-width: calc(100% - 32px);
+        padding: 10px 10px 10px 18px;
+        border: 1px solid var(--toast-border);
+        border-radius: 12px;
+        background: var(--toast-bg); color: #f1f1f3;
+        box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.45);
+        transform: translate(-50%, 0);
+        transition: opacity 0.2s, transform 0.2s, visibility 0s;
+      }
+      #toast[hidden] {
+        display: flex; visibility: hidden; opacity: 0; pointer-events: none;
+        transform: translate(-50%, 12px);
+        transition: opacity 0.2s, transform 0.2s, visibility 0s linear 0.2s;
+      }
+      #toast-text { overflow-wrap: anywhere; }
+      #undo { flex: none; height: 32px; padding: 0 12px; border: none; border-radius: 8px; background: rgba(255, 255, 255, 0.12); color: #ffc46b; font-weight: 600; }
+      #undo:hover { background: rgba(255, 255, 255, 0.2); }
+      #undo:focus-visible { outline-color: #ffc46b; }
+
+      .sr-only {
+        position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+        overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+      }
+
+      /* Deck */
+      #deck { margin-top: 28px; }
+      .deck-body { display: flex; flex-direction: column; gap: 12px; padding: 20px 24px 22px; }
+      .deck-body p { margin: 0; }
+      #deck-status { font-weight: 600; }
+      .deck-body .actions { flex-wrap: wrap; }
+
+      @media (max-width: 560px) {
+        main { padding-top: 28px; }
+        .segmented { width: 100%; }
+        .segmented span { padding: 0 6px; }
+        .deck-body { padding-left: 18px; padding-right: 18px; }
+        header { align-items: flex-start; }
+        .card-head, .form-body { padding-left: 18px; padding-right: 18px; }
+        .form-foot { margin: 22px -18px 0; padding: 16px 18px; }
+        .fields { grid-template-columns: 1fr; }
+        .delay-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+        .delay-row input { grid-column: 1 / -1; width: 100%; margin-bottom: 4px; }
+        .presets { display: contents; }
+        .chip { padding: 0; }
+        .form-foot { grid-template-columns: 1fr; gap: 12px; }
+        .actions > .btn { flex: 1; justify-content: center; }
+        .domain, .scope { white-space: normal; overflow-wrap: anywhere; }
+        .rule { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'mono site' 'mono meta'; row-gap: 6px; padding-left: 18px; }
+        .mono { grid-area: mono; align-self: start; }
+        .site { grid-area: site; }
+        .meta { grid-area: meta; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+        .delay { height: 26px; min-width: 0; }
+        .row-actions { margin: -5px -6px -5px auto; }
+      }
+      @media (max-width: 359px) {
+        .delay-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12M6 22h12M7 2v4a5 5 0 0 0 10 0V2M7 22v-4a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <div>
+          <h1>Refresh Delay</h1>
+          <p class="tagline">Make distracting sites wait. Each rule holds a site behind a countdown, flashcards, or a typing test.</p>
+        </div>
+      </header>
+
+      <form id="form" class="card" novalidate aria-labelledby="form-title">
+        <div class="card-head">
+          <h2 id="form-title">Add a rule</h2>
+        </div>
+        <div class="form-body">
+          <div class="fields">
+            <div class="field">
+              <label class="label" for="domain">Website</label>
+              <input id="domain" autocomplete="off" spellcheck="false" placeholder="reddit.com" aria-describedby="domain-error" />
+              <p class="error" id="domain-error"></p>
+            </div>
+            <div class="field">
+              <label class="label" for="path">Only this path <span class="opt">(optional)</span></label>
+              <input id="path" autocomplete="off" spellcheck="false" placeholder="/r/funny" aria-describedby="path-help" />
+              <p class="help" id="path-help">Includes subpages. Blank means whole site.</p>
+            </div>
+            <div class="field wide">
+              <span class="label" id="gate-label">Before the site loads</span>
+              <div class="segmented" role="radiogroup" aria-labelledby="gate-label">
+                <label><input type="radio" name="gate" value="timer" checked /><span>Countdown</span></label>
+                <label><input type="radio" name="gate" value="cards" /><span>Flashcards</span></label>
+                <label><input type="radio" name="gate" value="typing" /><span>Typing test</span></label>
+              </div>
+            </div>
+            <div class="field wide" data-gate="timer">
+              <label class="label" for="duration">Wait for</label>
+              <div class="delay-row">
+                <input id="duration" value="10m" autocomplete="off" spellcheck="false" aria-describedby="duration-error preview" />
+                <div class="presets" id="presets" role="group" aria-label="Common delays"></div>
+              </div>
+              <p class="error" id="duration-error"></p>
+            </div>
+            <div class="field wide" data-gate="cards" hidden>
+              <label class="label" for="cards-count">Correct answers needed</label>
+              <input id="cards-count" class="number" type="number" min="1" max="20" value="3" inputmode="numeric" aria-describedby="cards-error cards-help" />
+              <p class="error" id="cards-error"></p>
+              <p class="help" id="cards-help"></p>
+            </div>
+            <div class="field wide" data-gate="typing" hidden>
+              <label class="label" for="typing-wpm">Words per minute needed</label>
+              <input id="typing-wpm" class="number" type="number" min="10" max="200" value="40" inputmode="numeric" aria-describedby="typing-error typing-help" />
+              <p class="error" id="typing-error"></p>
+              <p class="help" id="typing-help"></p>
+            </div>
+          </div>
+          <div class="form-foot">
+            <p id="preview"></p>
+            <div class="actions">
+              <button type="button" class="btn ghost" id="cancel" hidden>Cancel</button>
+              <button type="submit" class="btn primary" id="submit">Add rule</button>
+            </div>
+          </div>
+        </div>
+      </form>
+
+      <section class="card" aria-labelledby="list-title">
+        <div class="card-head">
+          <h2 id="list-title">Your rules</h2>
+          <span id="count"></span>
+        </div>
+        <ul id="rules"></ul>
+        <div id="empty" hidden>
+          <div class="logo" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12M6 22h12M7 2v4a5 5 0 0 0 10 0V2M7 22v-4a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <h3 id="empty-title" tabindex="-1">No rules yet</h3>
+          <p>Add a site above and it will make you wait before it loads.</p>
+        </div>
+      </section>
+
+      <section class="card" id="deck" aria-labelledby="deck-title">
+        <div class="card-head">
+          <h2 id="deck-title">Flashcard deck</h2>
+        </div>
+        <div class="deck-body">
+          <p class="help">Flashcard rules ask multiple-choice questions from this deck. In Anki, choose File, then Export, pick <strong>Notes in Plain Text</strong>, and import the .txt file here. Tab- or comma-separated front and back columns work too.</p>
+          <p id="deck-status"></p>
+          <p class="error" id="deck-error" role="alert"></p>
+          <div class="actions">
+            <button type="button" class="btn ghost" id="deck-import">Import deck</button>
+            <button type="button" class="btn ghost" id="deck-clear" hidden>Remove deck</button>
+            <input type="file" id="deck-file" accept=".txt,.tsv,.csv,text/plain,text/csv" hidden />
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" hidden>
+      <span id="toast-text"></span>
+      <button type="button" id="undo" aria-keyshortcuts="Control+Z Meta+Z">Undo</button>
+    </div>
+    <p id="announce" class="sr-only" role="status"></p>
+    <script src="rules.js"></script>
+    <script src="anki.js"></script>
+    <script src="challenges.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>
