@@ -295,6 +295,26 @@ test('a startup rewrite cannot uncover results while the initial search is being
   assert.equal(fixture.redirects[0], 'chrome-extension://test/wait.html#' + initial.href);
 });
 
+test('a failed settings read during a rewrite sends the concealed search to the wait page', async () => {
+  const target = url('?q=hello');
+  const page = contentAt(target, {});
+  page.context.console = { error() {} };
+  page.chrome.storage.local.get = async () => { throw new Error('Storage unavailable'); };
+  page.start();
+  page.navigate(url('home'), 'currententrychange', { navigationType: 'replace' });
+  await flush();
+  assert.deepEqual(page.redirects, ['chrome-extension://test/wait.html#' + target.href]);
+  assert.equal(page.display(), 'none');
+
+  const wait = waitAt(target, {});
+  wait.context.console = { error() {} };
+  wait.chrome.storage.local.get = page.chrome.storage.local.get;
+  wait.chrome.storage.onChanged.emit({ searchRules: {} }, 'local');
+  await flush();
+  assert.match(wait.getElementById('note').textContent, /Reload to try again/);
+  assert.deepEqual(wait.redirects, []);
+});
+
 test('updating tracking parameters after a timer does not restart it, but a new query does', async () => {
   const target = url('?q=foo');
   const pass = { url: target.href, gates: { search: timer(5) } };

@@ -130,6 +130,6 @@ window.addEventListener('pageshow', (event) => {
 
 start().catch((error) => {
   console.error(error);
-  const url = new URL(location.href);
-  if (searchValues(url).length) hold(url);
+  const pending = pendingSearches.values().next().value;
+  if (pending) hold(pending);
 });
