@@ -246,11 +246,24 @@
       .icon-btn:hover { background: var(--border); color: var(--text); }
       .icon-btn.danger:hover { background: var(--danger-soft); color: var(--danger); }
 
-      #empty { padding: 44px 24px; text-align: center; }
-      #empty .logo { margin: 0 auto 14px; background: var(--accent-soft); color: var(--accent-text); box-shadow: none; }
+      #empty { padding: 20px 24px; }
       #empty h3 { margin: 0 0 4px; font-size: 16px; }
       #empty h3:focus { outline: none; }
       #empty p { margin: 0; color: var(--muted); }
+
+      .jump-link { display: inline-block; margin-top: 6px; color: var(--accent-text); }
+      #search-section { margin-top: 28px; scroll-margin: 16px; }
+      .search-head { display: block; }
+      .search-head .help { margin-top: 4px; }
+      #search-form .segmented span { min-height: 34px; height: 100%; white-space: normal; text-align: center; }
+      #search-status { margin: 0; font-size: 14px; }
+      #search-rules { list-style: none; margin: 0; padding: 0; }
+      #search-rules .rule { grid-template-columns: minmax(0, 1fr) auto auto; }
+      #search-rules .rule:first-child { border-top: 1px solid var(--border); }
+      .search-rule-term { font-weight: 600; overflow-wrap: anywhere; }
+      .delay.blocked { background: var(--danger-soft); color: var(--danger); }
+      #search-empty { margin: 0; padding: 14px 24px; border-top: 1px solid var(--border); }
+      #search-submit[aria-disabled='true'] { opacity: 0.65; cursor: wait; }
 
       /* Toast */
       #toast {
@@ -310,6 +323,9 @@
         .meta { grid-area: meta; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
         .delay { height: 26px; min-width: 0; }
         .row-actions { margin: -5px -6px -5px auto; }
+        #search-status:empty { display: none; }
+        #search-rules .rule { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'site' 'meta'; }
+        #empty, #search-empty { padding-left: 18px; padding-right: 18px; }
       }
       @media (max-width: 359px) {
         .delay-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -327,7 +343,8 @@
         </div>
         <div>
           <h1>Refresh Delay</h1>
-          <p class="tagline">Make distracting sites wait. Each rule holds a site behind a countdown, flashcards, or a typing test.</p>
+          <p class="tagline">Make distracting sites wait. Delay or block searches by term.</p>
+          <a class="jump-link" href="#search-section">Go to search rules</a>
         </div>
       </header>
 
@@ -388,17 +405,52 @@
 
       <section class="card" aria-labelledby="list-title">
         <div class="card-head">
-          <h2 id="list-title">Your rules</h2>
+          <h2 id="list-title">Site rules</h2>
           <span id="count"></span>
         </div>
         <ul id="rules"></ul>
         <div id="empty" hidden>
-          <div class="logo" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12M6 22h12M7 2v4a5 5 0 0 0 10 0V2M7 22v-4a5 5 0 0 1 10 0v4"/></svg>
-          </div>
-          <h3 id="empty-title" tabindex="-1">No rules yet</h3>
-          <p>Add a site above and it will make you wait before it loads.</p>
+          <h3 id="empty-title" tabindex="-1">No site rules yet</h3>
+          <p>Add a site above to set a countdown or challenge.</p>
         </div>
+      </section>
+
+      <section class="card" id="search-section" aria-labelledby="search-title" tabindex="-1">
+        <div class="card-head search-head">
+          <h2 id="search-title">Search rules</h2>
+          <p class="help" id="search-help">A rule for "hello" matches "HELLO", "hello world" and "helloworld". It works on sites that put the search in a common URL field.</p>
+        </div>
+        <form id="search-form" class="form-body" novalidate aria-labelledby="search-title">
+          <div class="fields">
+            <div class="field wide">
+              <label class="label" for="search-term">Search term or phrase</label>
+              <input id="search-term" type="text" placeholder="hello" autocomplete="off" spellcheck="false" aria-describedby="search-help search-term-error" />
+              <p class="error" id="search-term-error"></p>
+            </div>
+            <div class="field wide">
+              <span class="label" id="search-gate-label">When a search matches</span>
+              <div class="segmented" role="radiogroup" aria-labelledby="search-gate-label">
+                <label><input id="search-timer" type="radio" name="search-gate" value="timer" checked /><span>Countdown</span></label>
+                <label><input id="search-block" type="radio" name="search-gate" value="block" /><span>Block permanently</span></label>
+              </div>
+            </div>
+            <div class="field wide" id="search-duration-field">
+              <label class="label" for="search-duration">Wait for</label>
+              <input id="search-duration" class="number" type="text" value="30s" autocomplete="off" spellcheck="false" aria-describedby="search-duration-help search-duration-error" />
+              <p class="help" id="search-duration-help">Use seconds, minutes, or hours, such as 30s, 5m, or 1h.</p>
+              <p class="error" id="search-duration-error"></p>
+            </div>
+          </div>
+          <div class="form-foot">
+            <p id="search-status" class="help" role="status"></p>
+            <div class="actions">
+              <button type="button" class="btn ghost" id="search-cancel" hidden>Cancel</button>
+              <button type="submit" class="btn primary" id="search-submit">Add rule</button>
+            </div>
+          </div>
+        </form>
+        <ul id="search-rules" aria-label="Saved search rules"></ul>
+        <p class="help" id="search-empty">Loading search rules…</p>
       </section>
 
       <section class="card" id="deck" aria-labelledby="deck-title">
@@ -424,8 +476,10 @@
     </div>
     <p id="announce" class="sr-only" role="status"></p>
     <script src="rules.js"></script>
+    <script src="search.js"></script>
     <script src="anki.js"></script>
     <script src="challenges.js"></script>
     <script src="options.js"></script>
+    <script src="search-options.js"></script>
   </body>
 </html>

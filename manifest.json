@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Refresh Delay",
-  "version": "1.3.0",
-  "description": "Holds listed sites behind a countdown, flashcard quiz, or typing test, and only loads them once you finish.",
+  "version": "1.4.0",
+  "description": "Delay listed sites with a countdown, flashcard quiz, or typing test. Delay or block searches for listed terms.",
   "permissions": ["storage", "activeTab", "declarativeNetRequestWithHostAccess", "webNavigation", "alarms"],
   "host_permissions": ["<all_urls>"],
   "background": { "service_worker": "background.js" },
@@ -12,7 +12,7 @@
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["rules.js", "content.js"],
+      "js": ["rules.js", "search.js", "content.js"],
       "run_at": "document_start",
       "all_frames": false
     }

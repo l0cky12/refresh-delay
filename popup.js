@@ -98,6 +98,7 @@ const pauseStatus = document.getElementById('pause-status');
 const pauseLeft = document.getElementById('pause-left');
 
 let current = [];
+let searchCount = 0;
 let pauses = {};
 let tabHost = null;
 
@@ -165,8 +166,8 @@ function renderPause() {
 
 function render(rules) {
   current = rules;
-  ruleCount.textContent = rules.length === 1 ? '1 rule' : `${rules.length} rules`;
-  allRules.setAttribute('aria-label', `All rules (${rules.length})`);
+  const total = rules.length + searchCount;
+  ruleCount.textContent = total === 1 ? '1 rule' : `${total} rules`;
   updatePreview();
   renderPause();
 }
@@ -229,7 +230,8 @@ allRules.addEventListener('click', (event) => {
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local') return;
   if (changes.pauses) pauses = parsePauses(changes.pauses.newValue);
-  if (changes.rules) render(parseRules(changes.rules.newValue));
+  if (changes.searchRules) searchCount = parseSearchRules(changes.searchRules.newValue).length;
+  if (changes.rules || changes.searchRules) render(changes.rules ? parseRules(changes.rules.newValue) : current);
   else if (changes.pauses) renderPause();
 });
 setInterval(renderPause, 1000);
@@ -243,7 +245,8 @@ function siteUrl(tabUrl) {
   }
 }
 
-Promise.all([loadRules(), loadPauses(), chrome.tabs.query({ active: true, currentWindow: true })]).then(([rules, loaded, [tab]]) => {
+Promise.all([loadRules(), loadPauses(), loadSearchRules(), chrome.tabs.query({ active: true, currentWindow: true })]).then(([rules, loaded, searches, [tab]]) => {
+  searchCount = searches.length;
   pauses = loaded;
   const url = siteUrl(tab?.url);
   if (url && (url.protocol === 'http:' || url.protocol === 'https:')) {
